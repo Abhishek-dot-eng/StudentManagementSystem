@@ -1,0 +1,98 @@
+@model StudentManagement.Web.ViewModels.StudentListViewModel
+@{
+    ViewData["Title"] = "All Students";
+    var currentSort = Model.Sort ?? "name";
+    string NextSort(string col) => currentSort == col ? col + "_desc" : col;
+    string Arrow(string col) => currentSort == col ? " ▲" : currentSort == col + "_desc" ? " ▼" : "";
+    var students = Model.Students;
+}
+
+<h2 class="mb-3">All Students</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Register Student</a>
+
+    <form asp-action="List" method="get" class="d-flex gap-2 ms-auto">
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Search name, email, course" />
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-action="List" asp-route-sort="@Model.Sort" class="btn btn-outline-secondary">Clear</a>
+        }
+    </form>
+</div>
+
+@if (students.TotalCount == 0)
+{
+    <p>No students found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th><a asp-action="List" asp-route-search="@Model.Search" asp-route-sort='@NextSort("id")'>ID@(Arrow("id"))</a></th>
+                    <th><a asp-action="List" asp-route-search="@Model.Search" asp-route-sort='@NextSort("name")'>Name@(Arrow("name"))</a></th>
+                    <th><a asp-action="List" asp-route-search="@Model.Search" asp-route-sort='@NextSort("age")'>Age@(Arrow("age"))</a></th>
+                    <th>Email</th>
+                    <th><a asp-action="List" asp-route-search="@Model.Search" asp-route-sort='@NextSort("course")'>Course@(Arrow("course"))</a></th>
+                    <th><a asp-action="List" asp-route-search="@Model.Search" asp-route-sort='@NextSort("fees")'>Fees@(Arrow("fees"))</a></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in students.Items)
+                {
+                    <tr>
+                        <td>@student.StudentId</td>
+                        <td><a asp-action="Details" asp-route-id="@student.StudentId">@student.Name</a></td>
+                        <td>@student.Age</td>
+                        <td>@student.Email</td>
+                        <td>@student.Course</td>
+                        <td>₹@student.Fees.ToString("N2")</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@student.StudentId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@student.StudentId" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="text-muted">
+            Page @students.Page of @students.TotalPages (@students.TotalCount students)
+        </span>
+
+        @if (students.TotalPages > 1)
+        {
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item @(students.Page == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="List" asp-route-search="@Model.Search"
+                           asp-route-sort="@Model.Sort" asp-route-page="@(students.Page - 1)">Previous</a>
+                    </li>
+                    @for (int p = 1; p <= students.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == students.Page ? "active" : "")">
+                            <a class="page-link" asp-action="List" asp-route-search="@Model.Search"
+                               asp-route-sort="@Model.Sort" asp-route-page="@p">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(students.Page == students.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="List" asp-route-search="@Model.Search"
+                           asp-route-sort="@Model.Sort" asp-route-page="@(students.Page + 1)">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+}

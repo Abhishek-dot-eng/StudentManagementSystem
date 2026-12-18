@@ -1,0 +1,53 @@
+@model StudentManagement.Web.ViewModels.StudentDashboardViewModel
+
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="container mt-5">
+
+    <h1 class="mb-4">Student Management Dashboard</h1>
+
+    <h4 class="text-secondary mb-4">
+        @Model.WelcomeMessage
+    </h4>
+
+    <div class="row">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Students</h5>
+                    <h2 class="text-primary">@Model.TotalStudents</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Courses</h5>
+                    <h2 class="text-success">@Model.TotalCourses</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Fees Collected</h5>
+                    <h2 class="text-danger">₹@Model.TotalFeesCollected</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    
+
+
+   <a asp-action="List" 
+      class="btn btn-outline-primary mt-3">
+       View All Students
+    </a>
+</div>
