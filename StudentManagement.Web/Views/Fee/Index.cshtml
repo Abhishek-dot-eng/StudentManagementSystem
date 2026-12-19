@@ -1,0 +1,85 @@
+@model StudentManagement.Web.ViewModels.FeeListViewModel
+@{
+    ViewData["Title"] = "Fee Management";
+    string Badge(string status) => status switch
+    {
+        "Paid" => "bg-success",
+        "Partial" => "bg-warning text-dark",
+        _ => "bg-danger"
+    };
+}
+
+<h2 class="mb-3">Fee Management</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="row mb-3">
+    <div class="col-md-4 mb-2">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <h6 class="text-muted">Total Fees</h6>
+            <h4>₹@Model.TotalFees.ToString("N2")</h4>
+        </div></div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <h6 class="text-muted">Collected</h6>
+            <h4 class="text-success">₹@Model.TotalCollected.ToString("N2")</h4>
+        </div></div>
+    </div>
+    <div class="col-md-4 mb-2">
+        <div class="card shadow-sm text-center"><div class="card-body">
+            <h6 class="text-muted">Pending</h6>
+            <h4 class="text-danger">₹@Model.TotalPending.ToString("N2")</h4>
+        </div></div>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <input type="text" name="search" value="@Model.Search" class="form-control w-auto" placeholder="Search student or course" />
+    <select name="status" class="form-select w-auto">
+        <option value="">All statuses</option>
+        <option value="Paid" selected="@(Model.Status == "Paid")">Paid</option>
+        <option value="Partial" selected="@(Model.Status == "Partial")">Partial</option>
+        <option value="Unpaid" selected="@(Model.Status == "Unpaid")">Unpaid</option>
+    </select>
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+</form>
+
+@if (Model.Students.Count == 0)
+{
+    <p>No records found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr><th>Student</th><th>Course</th><th>Total</th><th>Paid</th><th>Pending</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Students)
+                {
+                    <tr>
+                        <td>@s.StudentName</td>
+                        <td>@s.CourseName</td>
+                        <td>₹@s.TotalFee.ToString("N2")</td>
+                        <td>₹@s.TotalPaid.ToString("N2")</td>
+                        <td>₹@s.Pending.ToString("N2")</td>
+                        <td><span class="badge @Badge(s.Status)">@s.Status</span></td>
+                        <td class="text-nowrap">
+                            <a asp-action="Details" asp-route-id="@s.StudentId" class="btn btn-sm btn-outline-secondary">History</a>
+                            @if (s.Pending > 0)
+                            {
+                                <a asp-action="AddPayment" asp-route-id="@s.StudentId" class="btn btn-sm btn-success">Add Payment</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -11,14 +11,41 @@ namespace StudentManagement.Web.Data
         }
 
         public DbSet<Student> Students { get; set; }
+        public DbSet<Course> Courses { get; set; }
+        public DbSet<Payment> Payments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Course>(e =>
+            {
+                e.Property(c => c.Fee).HasPrecision(18, 2);
+                e.HasIndex(c => c.Name).IsUnique();
+            });
+
             modelBuilder.Entity<Student>()
-                .Property(s => s.Fees)
-                .HasPrecision(18, 2);
+                .HasOne(s => s.Course)
+                .WithMany(c => c.Students)
+                .HasForeignKey(s => s.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Payment>(e =>
+            {
+                e.Property(p => p.Amount).HasPrecision(18, 2);
+                e.Property(p => p.PaymentDate).HasColumnType("date");
+                e.Property(p => p.Method).HasConversion<string>().HasMaxLength(20);
+                e.Property(p => p.Notes).HasMaxLength(200);
+
+                e.HasOne(p => p.Student)
+                    .WithMany(s => s.Payments)
+                    .HasForeignKey(p => p.StudentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Student>()
+            .Property(s => s.RegisteredOn)
+            .HasDefaultValueSql("GETUTCDATE()");
         }
     }
 }

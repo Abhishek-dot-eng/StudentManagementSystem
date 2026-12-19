@@ -1,8 +1,115 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model StudentManagement.Web.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="mb-4">Dashboard</h1>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <a asp-controller="Student" asp-action="List" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <h6 class="text-muted">Total Students</h6>
+                <h2 class="text-primary">@Model.TotalStudents</h2>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a asp-controller="Course" asp-action="Index" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <h6 class="text-muted">Total Courses</h6>
+                <h2 class="text-success">@Model.TotalCourses</h2>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a asp-controller="Fee" asp-action="Index" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <h6 class="text-muted">Fees Collected</h6>
+                <h2 class="text-success">₹@Model.TotalCollected.ToString("N0")</h2>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a asp-controller="Fee" asp-action="Index" asp-route-status="Unpaid" class="text-decoration-none">
+            <div class="card shadow-sm text-center h-100"><div class="card-body">
+                <h6 class="text-muted">Pending Fees</h6>
+                <h2 class="text-danger">₹@Model.TotalPending.ToString("N0")</h2>
+                <small class="text-muted">@Model.StudentsWithPendingFees student(s) owing</small>
+            </div></div>
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between mb-1">
+            <span>Fee collection progress</span>
+            <span>@Model.CollectionRate%</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuenow="@Model.CollectionRate" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar bg-success" style="width: @(Model.CollectionRate)%"></div>
+        </div>
+        <small class="text-muted">₹@Model.TotalCollected.ToString("N2") of ₹@Model.TotalFees.ToString("N2")</small>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Recent Registrations</div>
+            <div class="card-body p-0">
+                @if (Model.RecentStudents.Count == 0)
+                {
+                    <p class="p-3 mb-0">No students registered yet.</p>
+                }
+                else
+                {
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead><tr><th>Name</th><th>Course</th><th>Registered</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.RecentStudents)
+                            {
+                                <tr>
+                                    <td><a asp-controller="Student" asp-action="Details" asp-route-id="@s.StudentId">@s.Name</a></td>
+                                    <td>@s.CourseName</td>
+                                    <td>@s.RegisteredOn.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">Most Popular Courses</div>
+            <div class="card-body p-0">
+                @if (Model.TopCourses.Count == 0)
+                {
+                    <p class="p-3 mb-0">No courses yet.</p>
+                }
+                else
+                {
+                    <table class="table mb-0 align-middle">
+                        <thead><tr><th>Course</th><th class="text-end">Students</th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.TopCourses)
+                            {
+                                <tr><td>@c.Name</td><td class="text-end">@c.StudentCount</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+    <a asp-controller="Student" asp-action="Create" class="btn btn-primary">Register Student</a>
+    <a asp-controller="Course" asp-action="Create" class="btn btn-outline-primary">Add Course</a>
+    <a asp-controller="Fee" asp-action="Index" class="btn btn-outline-success">Manage Fees</a>
 </div>

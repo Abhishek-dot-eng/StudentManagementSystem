@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
 @model StudentManagement.Web.Models.Student
 
 @{
@@ -43,17 +44,11 @@
         </div>
 
         <div class="mb-3">
-            <label asp-for="Course" class="form-label"></label>
-            <input asp-for="Course" class="form-control" />
-            <span asp-validation-for="Course"
-                class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Fees" class="form-label"></label>
-            <input asp-for="Fees" class="form-control" />
-            <span asp-validation-for="Fees"
-                class="text-danger"></span>
+            <label asp-for="CourseId" class="form-label"></label>
+            <select asp-for="CourseId" asp-items="(SelectList)ViewBag.Courses" class="form-select">
+                <option value="0">-- Select a course --</option>
+            </select>
+            <span asp-validation-for="CourseId" class="text-danger"></span>
         </div>
 
         <button type="submit" class="btn btn-primary">

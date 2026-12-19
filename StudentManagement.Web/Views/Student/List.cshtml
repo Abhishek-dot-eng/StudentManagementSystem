@@ -55,8 +55,8 @@ else
                         <td><a asp-action="Details" asp-route-id="@student.StudentId">@student.Name</a></td>
                         <td>@student.Age</td>
                         <td>@student.Email</td>
-                        <td>@student.Course</td>
-                        <td>₹@student.Fees.ToString("N2")</td>
+                        <td>@student.Course?.Name</td>
+                        <td>₹@(student.Course?.Fee.ToString("N2"))</td>
                         <td class="text-nowrap">
                             <a asp-action="Edit" asp-route-id="@student.StudentId" class="btn btn-sm btn-outline-secondary">Edit</a>
                             <a asp-action="Delete" asp-route-id="@student.StudentId" class="btn btn-sm btn-outline-danger">Delete</a>

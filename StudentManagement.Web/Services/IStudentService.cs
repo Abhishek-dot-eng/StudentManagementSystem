@@ -5,7 +5,7 @@ namespace StudentManagement.Web.Services;
 
 public interface IStudentService
 {
-    string GetWelcomeMessage();
+    
     Task AddStudentAsync(Student student);
     Task<PagedResult<Student>> GetStudentsAsync(string? search, string? sort, int page, int pageSize);
     Task<Student?> GetStudentByIdAsync(int id);

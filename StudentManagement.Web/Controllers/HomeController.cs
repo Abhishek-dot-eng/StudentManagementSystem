@@ -1,14 +1,23 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Web.Models;
+using StudentManagement.Web.Services;
 
 namespace StudentManagement.Web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IDashboardService _dashboardService;
+
+    public HomeController(IDashboardService dashboardService)
     {
-        return View();
+        _dashboardService = dashboardService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var model = await _dashboardService.GetDashboardAsync();
+        return View(model);
     }
 
     public IActionResult Privacy()

@@ -1,0 +1,53 @@
+@model StudentManagement.Web.ViewModels.PaymentCreateViewModel
+@{
+    ViewData["Title"] = "Add Payment";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Add Payment</h2>
+
+    <div class="alert alert-info">
+        <strong>@Model.StudentName</strong> (@Model.CourseName)<br />
+        Total fee: ₹@Model.TotalFee.ToString("N2") &middot;
+        Paid: ₹@Model.AlreadyPaid.ToString("N2") &middot;
+        <strong>Pending: ₹@Model.Pending.ToString("N2")</strong>
+    </div>
+
+    <form asp-action="AddPayment" method="post">
+        <input type="hidden" asp-for="StudentId" />
+
+        <div class="mb-3">
+            <label asp-for="Amount" class="form-label"></label>
+            <input asp-for="Amount" class="form-control" />
+            <span asp-validation-for="Amount" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PaymentDate" class="form-label"></label>
+            <input asp-for="PaymentDate" class="form-control" />
+            <span asp-validation-for="PaymentDate" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Method" class="form-label"></label>
+            <select asp-for="Method" asp-items="Html.GetEnumSelectList<PaymentMethod>()" class="form-select"></select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label"></label>
+            <input asp-for="Notes" class="form-control" />
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Record Payment</button>
+        <a asp-action="Details" asp-route-id="@Model.StudentId" class="btn btn-secondary">Cancel</a>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mt-3"></div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

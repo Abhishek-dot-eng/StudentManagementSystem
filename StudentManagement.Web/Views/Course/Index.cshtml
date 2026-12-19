@@ -1,0 +1,59 @@
+@model List<StudentManagement.Web.ViewModels.CourseListItemViewModel>
+@{
+    ViewData["Title"] = "Courses";
+    string? search = ViewBag.Search;
+}
+
+<h2 class="mb-3">Courses</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Add Course</a>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2 ms-auto">
+        <input type="text" name="search" value="@search" class="form-control" placeholder="Search course name" />
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        }
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>No courses found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr><th>Name</th><th>Duration</th><th>Fee</th><th>Students</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Name</td>
+                        <td>@c.DurationInMonths months</td>
+                        <td>₹@c.Fee.ToString("N2")</td>
+                        <td>@c.StudentCount</td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@c.CourseId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@c.CourseId" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,76 @@
+@model StudentManagement.Web.ViewModels.StudentFeeDetailsViewModel
+@{
+    var s = Model.Summary;
+    ViewData["Title"] = "Fee Details";
+    string badge = s.Status switch
+    {
+        "Paid" => "bg-success",
+        "Partial" => "bg-warning text-dark",
+        _ => "bg-danger"
+    };
+}
+
+<div class="container mt-4">
+    <h2 class="mb-1">@s.StudentName</h2>
+    <p class="text-muted">@s.CourseName</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-3 mb-2"><div class="card shadow-sm text-center"><div class="card-body">
+            <h6 class="text-muted">Total Fee</h6><h5>₹@s.TotalFee.ToString("N2")</h5></div></div></div>
+        <div class="col-md-3 mb-2"><div class="card shadow-sm text-center"><div class="card-body">
+            <h6 class="text-muted">Paid</h6><h5 class="text-success">₹@s.TotalPaid.ToString("N2")</h5></div></div></div>
+        <div class="col-md-3 mb-2"><div class="card shadow-sm text-center"><div class="card-body">
+            <h6 class="text-muted">Pending</h6><h5 class="text-danger">₹@s.Pending.ToString("N2")</h5></div></div></div>
+        <div class="col-md-3 mb-2"><div class="card shadow-sm text-center"><div class="card-body">
+            <h6 class="text-muted">Status</h6><h5><span class="badge @badge">@s.Status</span></h5></div></div></div>
+    </div>
+
+    <div class="mb-3">
+        @if (s.Pending > 0)
+        {
+            <a asp-action="AddPayment" asp-route-id="@s.StudentId" class="btn btn-success">Add Payment</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Back to Fees</a>
+    </div>
+
+    <h4>Payment History</h4>
+    @if (Model.Payments.Count == 0)
+    {
+        <p>No payments recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Notes</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Payments)
+                    {
+                        <tr>
+                            <td>@p.PaymentDate.ToString("dd MMM yyyy")</td>
+                            <td>₹@p.Amount.ToString("N2")</td>
+                            <td>@p.Method</td>
+                            <td>@p.Notes</td>
+                            <td>
+                                <form asp-action="DeletePayment" method="post"
+                                      onsubmit="return confirm('Delete this payment?');">
+                                    <input type="hidden" name="paymentId" value="@p.PaymentId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

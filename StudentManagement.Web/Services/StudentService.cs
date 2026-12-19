@@ -14,24 +14,26 @@ public class StudentService : IStudentService
         _context = context;
     }
 
-    public string GetWelcomeMessage() => "Welcome to Student Management System!";
 
     public async Task AddStudentAsync(Student student)
     {
+        student.RegisteredOn = DateTime.UtcNow;
         _context.Students.Add(student);
         await _context.SaveChangesAsync();
     }
 
     public async Task<PagedResult<Student>> GetStudentsAsync(string? search, string? sort, int page, int pageSize)
     {
-        IQueryable<Student> query = _context.Students.AsNoTracking();
+        IQueryable<Student> query = _context.Students
+            .Include(s => s.Course)
+            .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             search = search.Trim();
             query = query.Where(s => s.Name.Contains(search)
                                   || s.Email.Contains(search)
-                                  || s.Course.Contains(search));
+                                  || s.Course!.Name.Contains(search));
         }
 
         IOrderedQueryable<Student> ordered = sort switch
@@ -39,15 +41,15 @@ public class StudentService : IStudentService
             "name_desc"   => query.OrderByDescending(s => s.Name),
             "age"         => query.OrderBy(s => s.Age),
             "age_desc"    => query.OrderByDescending(s => s.Age),
-            "course"      => query.OrderBy(s => s.Course),
-            "course_desc" => query.OrderByDescending(s => s.Course),
-            "fees"        => query.OrderBy(s => s.Fees),
-            "fees_desc"   => query.OrderByDescending(s => s.Fees),
+            "course"      => query.OrderBy(s => s.Course!.Name),
+            "course_desc" => query.OrderByDescending(s => s.Course!.Name),
+            "fees"        => query.OrderBy(s => s.Course!.Fee),
+            "fees_desc"   => query.OrderByDescending(s => s.Course!.Fee),
             "id"          => query.OrderBy(s => s.StudentId),
             "id_desc"     => query.OrderByDescending(s => s.StudentId),
             _             => query.OrderBy(s => s.Name)
         };
-        ordered = ordered.ThenBy(s => s.StudentId); // stable order for paging
+        ordered = ordered.ThenBy(s => s.StudentId);
 
         int total = await query.CountAsync();
         int totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
@@ -70,6 +72,7 @@ public class StudentService : IStudentService
     public async Task<Student?> GetStudentByIdAsync(int id)
     {
         return await _context.Students
+            .Include(s => s.Course)
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.StudentId == id);
     }
@@ -82,8 +85,7 @@ public class StudentService : IStudentService
         existing.Name = student.Name;
         existing.Age = student.Age;
         existing.Email = student.Email;
-        existing.Course = student.Course;
-        existing.Fees = student.Fees;
+        existing.CourseId = student.CourseId;
 
         await _context.SaveChangesAsync();
         return true;

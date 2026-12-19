@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace StudentManagement.Web.Models;
 
@@ -18,16 +19,17 @@ public class Student
 
     [Required(ErrorMessage = "Email Address is required.")]
     [EmailAddress]
-    [Display(Name = "Email Address")]
     [StringLength(254, ErrorMessage = "Email cannot exceed 254 characters.")]
+    [Display(Name = "Email Address")]
     public string Email { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Course name is required.")]
-    [StringLength(100, MinimumLength = 2, ErrorMessage = "Course name must contain between 2 and 100 characters.")]
-    [Display(Name = "Course Name")]
-    public string Course { get; set; } = string.Empty;
+    [Range(1, int.MaxValue, ErrorMessage = "Please select a course.")]
+    [Display(Name = "Course")]
+    public int CourseId { get; set; }
 
-    [Range(typeof(decimal), "0", "1000000", ErrorMessage = "Course fee must be between 0 and 1000000.")]
-    [Display(Name = "Course Fees")]
-    public decimal Fees { get; set; }
+    [ValidateNever]
+    public Course? Course { get; set; }
+    [ValidateNever]
+    public ICollection<Payment> Payments { get; set; } = new List<Payment>();
+    public DateTime RegisteredOn { get; set; }
 }

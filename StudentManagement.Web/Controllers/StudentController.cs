@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using StudentManagement.Web.Models;
 using StudentManagement.Web.Services;
@@ -10,24 +11,16 @@ public class StudentController : Controller
 {
     private const int PageSize = 5;
     private readonly IStudentService _studentService;
+    private readonly ICourseService _courseService;
 
-    public StudentController(IStudentService studentService)
+    public StudentController(IStudentService studentService, ICourseService courseService)
     {
         _studentService = studentService;
+        _courseService = courseService;
     }
 
-    // Dashboard (still hardcoded; replaced in the dashboard phase)
-    public IActionResult Index()
-    {
-        var dashboard = new StudentDashboardViewModel
-        {
-            TotalStudents = 150,
-            TotalCourses = 8,
-            TotalFeesCollected = 750000,
-            WelcomeMessage = _studentService.GetWelcomeMessage()
-        };
-        return View(dashboard);
-    }
+    
+    
 
     public async Task<IActionResult> List(string? search, string? sort, int page = 1)
     {
@@ -49,13 +42,21 @@ public class StudentController : Controller
         return View(student);
     }
 
-    public IActionResult Create() => View();
+    public async Task<IActionResult> Create()
+    {
+        await LoadCoursesAsync(null);
+        return View();
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Name,Age,Email,Course,Fees")] Student student)
+    public async Task<IActionResult> Create([Bind("Name,Age,Email,CourseId")] Student student)
     {
-        if (!ModelState.IsValid) return View(student);
+        if (!ModelState.IsValid)
+        {
+            await LoadCoursesAsync(student.CourseId);
+            return View(student);
+        }
 
         try
         {
@@ -64,6 +65,7 @@ public class StudentController : Controller
         catch (DbUpdateException)
         {
             ModelState.AddModelError(string.Empty, "Could not save the student. Please try again.");
+            await LoadCoursesAsync(student.CourseId);
             return View(student);
         }
 
@@ -75,15 +77,22 @@ public class StudentController : Controller
     {
         var student = await _studentService.GetStudentByIdAsync(id);
         if (student == null) return NotFound();
+
+        await LoadCoursesAsync(student.CourseId);
         return View(student);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("StudentId,Name,Age,Email,Course,Fees")] Student student)
+    public async Task<IActionResult> Edit(int id, [Bind("StudentId,Name,Age,Email,CourseId")] Student student)
     {
         if (id != student.StudentId) return BadRequest();
-        if (!ModelState.IsValid) return View(student);
+
+        if (!ModelState.IsValid)
+        {
+            await LoadCoursesAsync(student.CourseId);
+            return View(student);
+        }
 
         try
         {
@@ -92,6 +101,7 @@ public class StudentController : Controller
         catch (DbUpdateException)
         {
             ModelState.AddModelError(string.Empty, "Could not save the changes. Please try again.");
+            await LoadCoursesAsync(student.CourseId);
             return View(student);
         }
 
@@ -114,5 +124,11 @@ public class StudentController : Controller
 
         TempData["SuccessMessage"] = "Student deleted successfully!";
         return RedirectToAction(nameof(List));
+    }
+
+    private async Task LoadCoursesAsync(int? selectedId)
+    {
+        var courses = await _courseService.GetAllAsync();
+        ViewBag.Courses = new SelectList(courses, "CourseId", "Name", selectedId);
     }
 }

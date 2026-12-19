@@ -15,8 +15,8 @@
                 <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.Name</dd>
                 <dt class="col-sm-3">Age</dt><dd class="col-sm-9">@Model.Age</dd>
                 <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.Email</dd>
-                <dt class="col-sm-3">Course</dt><dd class="col-sm-9">@Model.Course</dd>
-                <dt class="col-sm-3">Fees</dt><dd class="col-sm-9">₹@Model.Fees.ToString("N2")</dd>
+                <dt class="col-sm-3">Course</dt><dd class="col-sm-9">@Model.Course?.Name</dd>
+                <dt class="col-sm-3">Fees</dt><dd class="col-sm-9">₹@(Model.Course?.Fee.ToString("N2"))</dd>
             </dl>
 
             <form asp-action="Delete" asp-route-id="@Model.StudentId" method="post">
