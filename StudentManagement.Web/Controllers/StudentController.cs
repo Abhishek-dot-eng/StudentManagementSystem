@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using StudentManagement.Web.Models;
 using StudentManagement.Web.Services;
 using StudentManagement.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using StudentManagement.Web.Constants;
 
 namespace StudentManagement.Web.Controllers;
 
@@ -109,6 +111,7 @@ public class StudentController : Controller
         return RedirectToAction(nameof(Details), new { id = student.StudentId });
     }
 
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var student = await _studentService.GetStudentByIdAsync(id);
@@ -118,6 +121,7 @@ public class StudentController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         if (!await _studentService.DeleteStudentAsync(id)) return NotFound();

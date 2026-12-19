@@ -49,7 +49,14 @@ else
                         <td>@c.StudentCount</td>
                         <td class="text-nowrap">
                             <a asp-action="Edit" asp-route-id="@c.CourseId" class="btn btn-sm btn-outline-secondary">Edit</a>
-                            <a asp-action="Delete" asp-route-id="@c.CourseId" class="btn btn-sm btn-outline-danger">Delete</a>
+                            @if (User.IsInRole(AppRoles.Admin))
+                            {
+                                <a asp-action="Delete" 
+                                asp-route-id="@c.CourseId" 
+                                class="btn btn-sm btn-outline-danger">
+                                Delete
+                                </a>
+                            }
                         </td>
                     </tr>
                 }

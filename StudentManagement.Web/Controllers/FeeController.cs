@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentManagement.Web.Services;
 using StudentManagement.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using StudentManagement.Web.Constants;
 
 namespace StudentManagement.Web.Controllers;
 
@@ -74,6 +76,7 @@ public class FeeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> DeletePayment(int paymentId)
     {
         int? studentId = await _feeService.DeletePaymentAsync(paymentId);

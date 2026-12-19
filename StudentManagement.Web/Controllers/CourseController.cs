@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentManagement.Web.Models;
 using StudentManagement.Web.Services;
+using Microsoft.AspNetCore.Authorization;
+using StudentManagement.Web.Constants;
 
 namespace StudentManagement.Web.Controllers;
 
@@ -78,6 +80,8 @@ public class CourseController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var course = await _courseService.GetByIdAsync(id);
@@ -87,6 +91,7 @@ public class CourseController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var (success, error) = await _courseService.DeleteAsync(id);

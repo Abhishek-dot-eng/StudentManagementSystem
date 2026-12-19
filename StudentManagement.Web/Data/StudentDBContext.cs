@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using StudentManagement.Web.Models;
 
 namespace StudentManagement.Web.Data
 {
-    public class StudentDbContext : DbContext
+    public class StudentDbContext : IdentityDbContext<ApplicationUser>
     {
         public StudentDbContext(DbContextOptions<StudentDbContext> options)
             : base(options)
@@ -16,7 +17,7 @@ namespace StudentManagement.Web.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(modelBuilder); // required: configures the Identity tables
 
             modelBuilder.Entity<Course>(e =>
             {
@@ -24,11 +25,15 @@ namespace StudentManagement.Web.Data
                 e.HasIndex(c => c.Name).IsUnique();
             });
 
-            modelBuilder.Entity<Student>()
-                .HasOne(s => s.Course)
-                .WithMany(c => c.Students)
-                .HasForeignKey(s => s.CourseId)
-                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Student>(e =>
+            {
+                e.HasOne(s => s.Course)
+                    .WithMany(c => c.Students)
+                    .HasForeignKey(s => s.CourseId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.Property(s => s.RegisteredOn).HasDefaultValueSql("GETUTCDATE()");
+            });
 
             modelBuilder.Entity<Payment>(e =>
             {
@@ -42,10 +47,6 @@ namespace StudentManagement.Web.Data
                     .HasForeignKey(p => p.StudentId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
-
-            modelBuilder.Entity<Student>()
-            .Property(s => s.RegisteredOn)
-            .HasDefaultValueSql("GETUTCDATE()");
         }
     }
 }

@@ -61,11 +61,14 @@
                             <td>@p.Method</td>
                             <td>@p.Notes</td>
                             <td>
-                                <form asp-action="DeletePayment" method="post"
-                                      onsubmit="return confirm('Delete this payment?');">
-                                    <input type="hidden" name="paymentId" value="@p.PaymentId" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                                </form>
+                                @if (User.IsInRole(AppRoles.Admin))
+                                {
+                                    <form asp-action="DeletePayment" method="post"
+                                        onsubmit="return confirm('Delete this payment?');">
+                                        <input type="hidden" name="paymentId" value="@p.PaymentId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                }
                             </td>
                         </tr>
                     }
