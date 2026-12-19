@@ -16,7 +16,7 @@ partial class StudentDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219043231_AddIdentity";
+    public override string LastMigrationId => "20261219045619_AddConstraints";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -258,7 +258,12 @@ partial class StudentDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Name")
                     .IsUnique();
 
-                b.ToTable("Courses");
+                b.ToTable("Courses", t =>
+                    {
+                        t.HasCheckConstraint("CK_Courses_Duration", "[DurationInMonths] BETWEEN 1 AND 60");
+
+                        t.HasCheckConstraint("CK_Courses_Fee", "[Fee] >= 0");
+                    });
             });
 
         modelBuilder.Entity("StudentManagement.Web.Models.Payment", b =>
@@ -292,7 +297,10 @@ partial class StudentDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("StudentId");
 
-                b.ToTable("Payments");
+                b.ToTable("Payments", t =>
+                    {
+                        t.HasCheckConstraint("CK_Payments_Amount", "[Amount] > 0");
+                    });
             });
 
         modelBuilder.Entity("StudentManagement.Web.Models.Student", b =>
@@ -328,7 +336,13 @@ partial class StudentDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CourseId");
 
-                b.ToTable("Students");
+                b.HasIndex("Email")
+                    .IsUnique();
+
+                b.ToTable("Students", t =>
+                    {
+                        t.HasCheckConstraint("CK_Students_Age", "[Age] BETWEEN 5 AND 100");
+                    });
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -387,7 +401,7 @@ partial class StudentDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("StudentManagement.Web.Models.Student", "Student")
                     .WithMany("Payments")
                     .HasForeignKey("StudentId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Student");

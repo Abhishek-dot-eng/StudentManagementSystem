@@ -17,7 +17,10 @@ public class StudentService : IStudentService
 
     public async Task AddStudentAsync(Student student)
     {
+        student.Name = student.Name.Trim();
+        student.Email = student.Email.Trim();
         student.RegisteredOn = DateTime.UtcNow;
+
         _context.Students.Add(student);
         await _context.SaveChangesAsync();
     }
@@ -82,22 +85,32 @@ public class StudentService : IStudentService
         var existing = await _context.Students.FindAsync(student.StudentId);
         if (existing == null) return false;
 
-        existing.Name = student.Name;
+        existing.Name = student.Name.Trim();
         existing.Age = student.Age;
-        existing.Email = student.Email;
+        existing.Email = student.Email.Trim();
         existing.CourseId = student.CourseId;
 
         await _context.SaveChangesAsync();
         return true;
     }
 
-    public async Task<bool> DeleteStudentAsync(int id)
+    public async Task<(bool Success, string? Error)> DeleteStudentAsync(int id)
     {
         var existing = await _context.Students.FindAsync(id);
-        if (existing == null) return false;
+        if (existing == null) return (false, "Student not found.");
+
+        if (await _context.Payments.AnyAsync(p => p.StudentId == id))
+            return (false, "This student has payment records. Delete the payments first.");
 
         _context.Students.Remove(existing);
         await _context.SaveChangesAsync();
-        return true;
+        return (true, null);
+    }
+
+    public async Task<bool> EmailExistsAsync(string email, int? excludeId = null)
+    {
+        email = email.Trim();
+        return await _context.Students
+            .AnyAsync(s => s.Email == email && (excludeId == null || s.StudentId != excludeId));
     }
 }

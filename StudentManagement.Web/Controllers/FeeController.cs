@@ -1,19 +1,21 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using StudentManagement.Web.Constants;
 using StudentManagement.Web.Services;
 using StudentManagement.Web.ViewModels;
-using Microsoft.AspNetCore.Authorization;
-using StudentManagement.Web.Constants;
 
 namespace StudentManagement.Web.Controllers;
 
 public class FeeController : Controller
 {
     private readonly IFeeService _feeService;
+    private readonly ILogger<FeeController> _logger;
 
-    public FeeController(IFeeService feeService)
+    public FeeController(IFeeService feeService, ILogger<FeeController> logger)
     {
         _feeService = feeService;
+        _logger = logger;
     }
 
     public async Task<IActionResult> Index(string? search, string? status)
@@ -44,7 +46,6 @@ public class FeeController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddPayment(
         [Bind("StudentId,Amount,PaymentDate,Method,Notes")] PaymentCreateViewModel model)
     {
@@ -64,24 +65,38 @@ public class FeeController : Controller
                 return View(model);
             }
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex)
         {
+            _logger.LogError(ex, "Failed to record payment for student {StudentId}.", model.StudentId);
             ModelState.AddModelError(string.Empty, "Could not save the payment. Please try again.");
             return View(model);
         }
 
+        _logger.LogInformation("Payment of {Amount} recorded for student {StudentId} by {User}.",
+            model.Amount, model.StudentId, User.Identity?.Name);
         TempData["SuccessMessage"] = "Payment recorded successfully!";
         return RedirectToAction(nameof(Details), new { id = model.StudentId });
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
     [Authorize(Roles = AppRoles.Admin)]
+    [HttpPost]
     public async Task<IActionResult> DeletePayment(int paymentId)
     {
-        int? studentId = await _feeService.DeletePaymentAsync(paymentId);
+        int? studentId;
+        try
+        {
+            studentId = await _feeService.DeletePaymentAsync(paymentId);
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogError(ex, "Failed to delete payment {PaymentId}.", paymentId);
+            TempData["ErrorMessage"] = "Could not delete the payment. Please try again.";
+            return RedirectToAction(nameof(Index));
+        }
+
         if (studentId == null) return NotFound();
 
+        _logger.LogWarning("Payment {PaymentId} deleted by {User}.", paymentId, User.Identity?.Name);
         TempData["SuccessMessage"] = "Payment deleted.";
         return RedirectToAction(nameof(Details), new { id = studentId });
     }
